@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 
 import 'overlay_service.dart';
 import 'overlay_widget.dart';
@@ -46,7 +45,7 @@ class OverlayHomePage extends StatefulWidget {
 
 class _OverlayHomePageState extends State<OverlayHomePage>
     with SingleTickerProviderStateMixin {
-  final OverlayService _overlayService = OverlayService();
+  late OverlayService _overlayService;
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   bool _isLoading = false;
@@ -54,6 +53,7 @@ class _OverlayHomePageState extends State<OverlayHomePage>
   @override
   void initState() {
     super.initState();
+    _overlayService = OverlayService(context);
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -76,7 +76,7 @@ class _OverlayHomePageState extends State<OverlayHomePage>
     super.dispose();
   }
 
-  Future<void> _toggleOverlay() async {
+  Future<void> _toggleOverlay(BuildContext context) async {
     setState(() {
       _isLoading = true;
     });
@@ -85,7 +85,7 @@ class _OverlayHomePageState extends State<OverlayHomePage>
       _animationController.reverse();
     });
 
-    await _overlayService.toggleOverlay();
+    await _overlayService.toggleOverlay(context);
 
     setState(() {
       _isLoading = false;
@@ -229,7 +229,9 @@ class _OverlayHomePageState extends State<OverlayHomePage>
                     ScaleTransition(
                       scale: _scaleAnimation,
                       child: GestureDetector(
-                        onTap: _isLoading ? null : _toggleOverlay,
+                        onTap: _isLoading
+                            ? null
+                            : () => _toggleOverlay(context),
                         child: Container(
                           width: 200,
                           height: 200,

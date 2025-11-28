@@ -8,12 +8,12 @@ class OverlayService extends ChangeNotifier {
 
   bool get isOverlayActive => _isOverlayActive;
 
-  OverlayService() {
-    _loadState();
+  OverlayService(BuildContext context) {
+    _loadState(context);
   }
 
   /// Load the overlay state from SharedPreferences
-  Future<void> _loadState() async {
+  Future<void> _loadState(BuildContext context) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _isOverlayActive = prefs.getBool(_overlayStateKey) ?? false;
@@ -21,7 +21,7 @@ class OverlayService extends ChangeNotifier {
 
       // If overlay was active, restart it
       if (_isOverlayActive) {
-        await _restartOverlay();
+        await _restartOverlay(context);
       }
     } catch (e) {
       debugPrint('Error loading overlay state: $e');
@@ -39,7 +39,7 @@ class OverlayService extends ChangeNotifier {
   }
 
   /// Start the overlay
-  Future<bool> startOverlay() async {
+  Future<bool> startOverlay(BuildContext context) async {
     try {
       // Check if permission is granted
       final status = await FlutterOverlayWindow.isPermissionGranted();
@@ -55,14 +55,15 @@ class OverlayService extends ChangeNotifier {
 
       // Show the overlay
       await FlutterOverlayWindow.showOverlay(
-        enableDrag: true,
+        enableDrag:
+            true, // Disable drag since we're handling movement ourselves
         overlayTitle: "Overlay Active",
-        overlayContent: 'Overlay is running',
+        overlayContent: 'Overlay is Enabled',
         flag: OverlayFlag.defaultFlag,
         visibility: NotificationVisibility.visibilityPublic,
-        positionGravity: PositionGravity.auto,
-        height: 200,
-        width: WindowSize.matchParent,
+        positionGravity: PositionGravity.auto, // Center the overlay window
+        height: WindowSize.matchParent, // Match screen dimensions
+        width: WindowSize.matchParent, // Match screen dimensions
       );
 
       _isOverlayActive = true;
@@ -92,11 +93,11 @@ class OverlayService extends ChangeNotifier {
   }
 
   /// Restart overlay (used when app restarts and overlay was previously active)
-  Future<void> _restartOverlay() async {
+  Future<void> _restartOverlay(BuildContext context) async {
     try {
       final isActive = await FlutterOverlayWindow.isActive();
       if (isActive != true) {
-        await startOverlay();
+        await startOverlay(context);
       }
     } catch (e) {
       debugPrint('Error restarting overlay: $e');
@@ -104,11 +105,11 @@ class OverlayService extends ChangeNotifier {
   }
 
   /// Toggle overlay on/off
-  Future<void> toggleOverlay() async {
+  Future<void> toggleOverlay(BuildContext context) async {
     if (_isOverlayActive) {
       await stopOverlay();
     } else {
-      await startOverlay();
+      await startOverlay(context);
     }
   }
 }
